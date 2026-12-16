@@ -24,11 +24,11 @@ Lomuto partitioning only.
 | `heapsort_practice.py` | Implement `min_heapify_down` and complete `heap_sort`; heap construction is provided |
 | `lab_checks.py` | Provided checks; do not edit |
 
-- [ ] Part 1: Bubble Sort and Insertion Sort traces and short answers.
-- [ ] Part 2: Lomuto trace, partition implementation, and short answers.
-- [ ] Part 3: Merge Sort trace, merge implementation, and short answer.
-- [ ] Part 4: Heap representation, sift-down trace, and Heapsort implementation.
-- [ ] Run all three practice files and resolve all failed checks.
+- [x] Part 1: Bubble Sort and Insertion Sort traces and short answers.
+- [x] Part 2: Lomuto trace, partition implementation, and short answers.
+- [x] Part 3: Merge Sort trace, merge implementation, and short answer.
+- [x] Part 4: Heap representation, sift-down trace, and Heapsort implementation.
+- [x] Run all three practice files and resolve all failed checks.
 
 Keep the function names and parameters unchanged. Do not use `sorted`,
 `list.sort`, or `heapq` to implement the required functions. The provided checks
@@ -78,19 +78,28 @@ not just their indices. The array state is the state after that comparison.
 
 | Pass | `j` | Values compared | Swap or keep? | Array afterward |
 |---|---|---|---|---|
-| 2 | 0 | TODO | TODO | TODO |
-| 2 | 1 | TODO | TODO | TODO |
-| 2 | 2 | TODO | TODO | TODO |
-| 2 | 3 | TODO | TODO | TODO |
-| 3 | 0 | TODO | TODO | TODO |
-| 3 | 1 | TODO | TODO | TODO |
-| 3 | 2 | TODO | TODO | TODO |
-| 4 | 0 | TODO | TODO | TODO |
-| 4 | 1 | TODO | TODO | TODO |
+| 2 | 0 | `2 > 5` | Keep | `[2, 5, 1, 5, 6, 9]` |
+| 2 | 1 | `5 > 1` | Swap | `[2, 1, 5, 5, 6, 9]` |
+| 2 | 2 | `5 > 5` | Keep | `[2, 1, 5, 5, 6, 9]` |
+| 2 | 3 | `5 > 6` | Keep | `[2, 1, 5, 5, 6, 9]` |
+| 3 | 0 | `2 > 1` | Swap | `[1, 2, 5, 5, 6, 9]` |
+| 3 | 1 | `2 > 5` | Keep | `[1, 2, 5, 5, 6, 9]` |
+| 3 | 2 | `5 > 5` | Keep | `[1, 2, 5, 5, 6, 9]` |
+| 4 | 0 | `1 > 2` | Keep | `[1, 2, 5, 5, 6, 9]` |
+| 4 | 1 | `2 > 5` | Keep | `[1, 2, 5, 5, 6, 9]` |
 
 Record the sorted suffix guaranteed after each pass, the total comparisons,
 and the total swaps. Why does the algorithm stop after Pass 4 even though the
 outer loop permits more passes?
+
+* **Sorted suffix guaranteed after each pass:**
+  * **Pass 1:** `[9]` (last 1 position)
+  * **Pass 2:** `[6, 9]` (last 2 positions)
+  * **Pass 3:** `[5, 6, 9]` (last 3 positions)
+  * **Pass 4:** `[5, 5, 6, 9]` (last 4 positions)
+* **Total comparisons:** `14` (5 in Pass 1 + 4 in Pass 2 + 3 in Pass 3 + 2 in Pass 4)
+* **Total swaps:** `6` (4 in Pass 1 + 1 in Pass 2 + 1 in Pass 3 + 0 in Pass 4)
+* **Why the algorithm stops after Pass 4:** During Pass 4, no adjacent elements are out of order, so `swapped` remains `False`. Because a pass with zero swaps proves the entire array is already sorted, `if not swapped: break` terminates the outer loop early.
 
 ### 1.2 Insertion Sort: trace only
 
@@ -117,11 +126,14 @@ stops at the index check, so no further element comparison occurs.
 | `i` | Key | Element comparisons in order | Elements shifted | Insertion index | Array after insertion |
 |---|---|---|---|---|---|
 | 1 | 3 | `7 > 3` (true) | 7 | 0 | `[3, 7, 5, 8, 2]` |
-| 2 | 5 | TODO | TODO | TODO | TODO |
-| 3 | 8 | TODO | TODO | TODO | TODO |
-| 4 | 2 | TODO | TODO | TODO | TODO |
+| 2 | 5 | `7 > 5` (true), `3 > 5` (false) | 7 | 1 | `[3, 5, 7, 8, 2]` |
+| 3 | 8 | `7 > 8` (false) | None | 3 | `[3, 5, 7, 8, 2]` |
+| 4 | 2 | `8 > 2` (true), `7 > 2` (true), `5 > 2` (true), `3 > 2` (true) | 8, 7, 5, 3 | 0 | `[2, 3, 5, 7, 8]` |
 
 Record the total comparisons and total shifts.
+
+* **Total comparisons:** `8` (1 + 2 + 1 + 4)
+* **Total shifts:** `6` (1 + 1 + 0 + 4)
 
 ### 1.3 Short answers
 
@@ -133,9 +145,16 @@ comparing only their numeric values.
 and Insertion Sort each take O(n) time. What happens to Bubble Sort's best-case
 time if you remove its early-exit check?
 
+* **Bubble Sort:** On an already sorted array, the first pass (`i = 0`) performs `n - 1` adjacent comparisons, makes zero swaps, leaves `swapped = False`, and immediately exits via `break`, taking **O(n)** time.
+* **Insertion Sort:** For each `i` from `1` to `n - 1`, the inner `while` loop checks `arr[i - 1] > key`, which immediately evaluates to `False` on the first comparison and performs zero shifts, resulting in `n - 1` total comparisons and **O(n)** time.
+* **Bubble Sort without early-exit:** Without `if not swapped: break`, Bubble Sort runs all `n` outer passes even when no swaps occur, performing `(n - 1) + (n - 2) + ... + 1 = n(n - 1) / 2` comparisons and degrading its best-case time complexity to **O(n²)**.
+
 **TODO 1.3B:** Why do the strict `>` comparisons preserve stability? If Bubble
 Sort uses `>=` instead, does it still sort correctly? Is it still stable? Use
 `[5A, 5B]` to explain.
+
+* **Why strict `>` preserves stability:** Using `>` only swaps or shifts when the left element is strictly greater than the right element (`arr[j] > arr[j + 1]` or `arr[j] > key`). Equal elements never cross over each other, keeping their original relative order intact.
+* **Effect of using `>=` in Bubble Sort:** It **still sorts values correctly** into non-decreasing order, but it is **no longer stable**. On `[5A, 5B]`, `5A >= 5B` evaluates to `True`, causing Bubble Sort to swap them into `[5B, 5A]` and reverse their initial order.
 
 ## Part 2: Lomuto Partition and Quicksort
 
@@ -181,15 +200,19 @@ A swap with the same index is allowed and leaves the array unchanged.
 |---|---|---|---|---|---|
 | Initial | N/A | N/A | None | -1 | `[2, 8, 7, 1, 3, 5, 6, 4]` |
 | 0 | 2 | Yes | 0 and 0 | 0 | `[2, 8, 7, 1, 3, 5, 6, 4]` |
-| 1 | TODO | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO |
-| 4 | TODO | TODO | TODO | TODO | TODO |
-| 5 | TODO | TODO | TODO | TODO | TODO |
-| 6 | TODO | TODO | TODO | TODO | TODO |
-| Final pivot swap | N/A | N/A | TODO | N/A | TODO |
+| 1 | 8 | No | None | 0 | `[2, 8, 7, 1, 3, 5, 6, 4]` |
+| 2 | 7 | No | None | 0 | `[2, 8, 7, 1, 3, 5, 6, 4]` |
+| 3 | 1 | Yes | 1 and 3 | 1 | `[2, 1, 7, 8, 3, 5, 6, 4]` |
+| 4 | 3 | Yes | 2 and 4 | 2 | `[2, 1, 3, 8, 7, 5, 6, 4]` |
+| 5 | 5 | No | None | 2 | `[2, 1, 3, 8, 7, 5, 6, 4]` |
+| 6 | 6 | No | None | 2 | `[2, 1, 3, 8, 7, 5, 6, 4]` |
+| Final pivot swap | N/A | N/A | 3 and 7 | N/A | `[2, 1, 3, 4, 7, 5, 6, 8]` |
 
 Record the returned pivot index and the left and right subarrays.
+
+* **Returned pivot index:** `3`
+* **Left subarray (`low` to `p - 1`):** `[2, 1, 3]`
+* **Right subarray (`p + 1` to `high`):** `[7, 5, 6, 8]`
 
 ### 2.2 Implement partitioning
 
@@ -198,6 +221,7 @@ Modify the supplied list in place, touch only positions `low` through `high`,
 and return the pivot's final index. Use the supplied pseudocode.
 
 The provided `quick_sort` calls your function, then sorts `low` through `p - 1`
+
 and `p + 1` through `high`. The pivot is excluded because it is already placed.
 
 ```bash

@@ -24,8 +24,8 @@ This lab covers the graph representations and traversals from lecture:
 | `graph_traversals.py` | Complete `bfs`, `reconstruct_path`, and `dfs` |
 | `lab_checks.py` | Provided automated checks; do not edit |
 
-- [ ] Part 2: Trace BFS, implement it, and reconstruct a path.
-- [ ] Part 3: Trace and implement DFS, then compare traversal costs.
+- [x] Part 2: Trace BFS, implement it, and reconstruct a path.
+- [x] Part 3: Trace and implement DFS, then compare traversal costs.
 
 ---
 
@@ -123,11 +123,13 @@ newly assigned parents.
 | Vertex removed | Queue afterward | New parent assignments |
 |---|---|---|
 | 0 | `[1, 2]` | `parent[1] = 0`, `parent[2] = 0` |
-| 1 | TODO | TODO |
-| 2 | TODO | TODO |
-| 3 | TODO | TODO |
+| 1 | `[2, 3, 4]` | `parent[3] = 1`, `parent[4] = 1` |
+| 2 | `[3, 4]` | None |
+| 3 | `[4]` | None |
 
 Why does processing `2` leave `parent[4]` unchanged? Answer in one sentence.
+
+* Vertex `4` was already marked `visited` and assigned `parent[4] = 1` when `1` was processed earlier, so `if not visited[4]` is `False` when `2` inspects `4`.
 
 ### 2.2 Implementation
 
@@ -225,9 +227,9 @@ vertex `5`.
 | Vertex | Parent | Discovery time | Finishing time |
 |---|---|---|---|
 | 0 | `None` | 1 | 10 |
-| 3 | TODO | TODO | TODO |
-| 4 | TODO | TODO | TODO |
-| 5 | TODO | TODO | TODO |
+| 3 | 1 | 3 | 8 |
+| 4 | 3 | 4 | 7 |
+| 5 | `None` | 11 | 12 |
 
 ### 3.2 Implementation
 
@@ -241,25 +243,27 @@ lists. Use the provided color constants.
 
 ### 3.3 Representation and traversal costs
 
-**TODO 3.3:** Let $V$ be the number of vertices and $E$ the number of edges.
+**TODO 3.3:** Let $V$ be the number of vertices and $E$ be the number of edges.
 Complete the table with tight bounds. Assume an undirected, connected graph
 so BFS from one source reaches every vertex. For the matrix version, finding
 a vertex's neighbors requires scanning its entire row.
 
 | Cost | Adjacency list | Adjacency matrix |
 |---|---|---|
-| Store the graph | TODO | TODO |
-| Run BFS | TODO | TODO |
-| Run DFS | TODO | TODO |
+| Store the graph | $\Theta(V + E)$ | $\Theta(V^2)$ |
+| Run BFS | $\Theta(V + E)$ | $\Theta(V^2)$ |
+| Run DFS | $\Theta(V + E)$ | $\Theta(V^2)$ |
 
 In a few sentences, explain how many neighbor entries each traversal checks
 with each representation. Why does a sparse graph benefit from adjacency lists?
+
+* With an **adjacency list**, each vertex's list contains only its incident edges, so scanning all neighbor lists across the graph checks $2E$ entries in an undirected graph (or $E$ in a directed graph), giving $\Theta(V + E)$ total traversal time. With an **adjacency matrix**, finding a vertex's neighbors requires scanning all $V$ entries in its row regardless of how few edges it has, so visiting all $V$ vertices checks $V \times V = V^2$ entries and takes $\Theta(V^2)$ time. A sparse graph ($E \ll V^2$) benefits from adjacency lists because it avoids storing and scanning the large majority of `0` entries in a $V \times V$ matrix, reducing both memory and traversal time from $\Theta(V^2)$ to $\Theta(V + E)$.
 
 ---
 
 ## Final check
 
-Run the provided file from within `lab8/`:
+Run the provided file from within the `lab8/`:
 
 ```bash
 python3 graph_traversals.py

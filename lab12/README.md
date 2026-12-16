@@ -21,8 +21,8 @@ another? In each problem, the table stores answers that later updates reuse.
 | `dynamic_programming.py` | Two implementation TODOs |
 | `lab_checks.py` | Provided checks |
 
-- [ ] Trace and implement Floyd–Warshall.
-- [ ] Trace and implement edit distance.
+- [x] Trace and implement Floyd–Warshall.
+- [x] Trace and implement edit distance.
 
 ---
 
@@ -84,13 +84,14 @@ candidate. Use values available in that round.
 
 | Round | Entry | Old value | Candidate | New value |
 |---|---|---|---|---|
-| `B` | `A -> C` | 7 | TODO | TODO |
-| `C` | `A -> D` | infinity | TODO | TODO |
-| `C` | `B -> D` | infinity | TODO | TODO |
+| `B` | `A -> C` | 7 | `3 + 2 = 5` | 5 |
+| `C` | `A -> D` | infinity | `5 + 1 = 6` | 6 |
+| `C` | `B -> D` | infinity | `2 + 1 = 3` | 3 |
 
 Give a shortest path from `A` to `D` and its length. 
 
-[**TODO**]
+* **Shortest path:** `A -> B -> C -> D`
+* **Length:** `6` (`3 + 2 + 1 = 6`)
 
 ### 1.2 Implementation and analysis
 
@@ -99,14 +100,13 @@ zero diagonal entries. Other entries are finite edge weights or `inf`.
 The graph may be directed. Return the distance matrix, or `None` if a
 negative cycle exists. An empty matrix returns `[]`.
 
-
-
-
 **TODO 1.3:** Derive the time and auxiliary space bounds from the loops
 and copied matrix. Explain why a route found through `B` can be reused
 in the later `C` round. 
 
-
+* **Time complexity:** $\Theta(V^3)$ (or $\Theta(n^3)$ for an $n \times n$ matrix) — there are three nested loops (`k`, `i`, and `j`), each running $n$ times, with $\Theta(1)$ work inside the innermost loop.
+* **Auxiliary space complexity:** $\Theta(V^2)$ (or $\Theta(n^2)$) — copying each row of the $n \times n$ input matrix into `distance` allocates $n^2$ entries, and no other significant extra memory is used.
+* **Why a route found through `B` can be reused in the `C` round:** Because `k` is the outer loop and vertices are processed in order `A, B, C, D`, the `B` round finishes before the `C` round starts. By the end of round `B`, `distance[i][j]` already holds the shortest path between every pair `(i, j)` using intermediate vertices from `{A, B}`. When round `C` later evaluates `distance[A][C] + distance[C][D]`, `distance[A][C]` already stores the improved length `5` (`A -> B -> C`), allowing `C` to extend that subpath directly to `D` (`5 + 1 = 6`).
 
 ---
 
@@ -158,11 +158,17 @@ Use `a = "cat"` and `b = "cut"`. The first two rows are provided.
 |---|---|---|---|---|
 | Empty | 0 | 1 | 2 | 3 |
 | c | 1 | 0 | 1 | 2 |
-| ca | 2 | TODO | TODO | TODO |
-| cat | 3 | TODO | TODO | TODO |
+| ca | 2 | 1 | 1 | 2 |
+| cat | 3 | 2 | 2 | 1 |
 
 **TODO 2.1:** Fill the six cells. For `dp[2][2]`, show all three candidate
 costs and identify the operation that produces the minimum. 
+
+* **Candidate costs for `dp[2][2]` (`"ca"` $\rightarrow$ `"cu"`, where `a[1] = 'a' != b[1] = 'u'`, so `cost = 1`):**
+  * **Delete `'a'`:** `dp[1][2] + 1 = 1 + 1 = 2`
+  * **Insert `'u'`:** `dp[2][1] + 1 = 1 + 1 = 2`
+  * **Substitute `'a'` with `'u'`:** `dp[1][1] + 1 = 0 + 1 = 1`
+* **Minimum and operation:** The minimum cost is **`1`**, produced by **substituting** `'a'` with `'u'`.
 
 ### 2.2 Implementation and analysis
 
@@ -172,6 +178,10 @@ Empty strings are valid inputs. Character comparisons are case-sensitive.
 **TODO 2.3:** Derive time and space bounds for lengths `m` and `n`.
 Explain why transforming an empty string into a nonempty string requires
 a nonzero base-case value.
+
+* **Time complexity:** $\Theta(mn)$ — the table has $(m + 1)(n + 1)$ cells; initializing the base row and column takes $\Theta(m + n)$ time, and filling the $m \times n$ interior cells takes $\Theta(1)$ work per cell, giving $\Theta(mn)$ total time.
+* **Space complexity:** $\Theta(mn)$ — storing the full $(m + 1) \times (n + 1)$ DP table requires $\Theta(mn)$ memory. *(Note: If only the final distance is needed, keeping only the previous and current rows reduces auxiliary space to $\Theta(\min(m, n))$.)*
+* **Why transforming an empty string into a nonempty string requires a nonzero base-case value:** An empty prefix of length `0` has no characters, so turning `""` into a prefix of length `j > 0` requires inserting all `j` characters one by one—each costing `1` edit—for a minimum total cost of `dp[0][j] = j`.
 
 ---
 

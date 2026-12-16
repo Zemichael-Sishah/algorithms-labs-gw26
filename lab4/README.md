@@ -27,11 +27,11 @@ $\text{BF}(v) = \text{height}(v.\text{left}) - \text{height}(v.\text{right})$.
 | `rotation_practice.py` | Implement `balance_factor`, `rotate_left`, `rotate_right`, `rotate_left_right`, `rotate_right_left`, `avl_insert_iterative`, and `avl_insert_recursive`; `print_tree` is provided for debugging |
 | `lab_checks.py` | Provided checks and profiling demonstration; do not edit |
 
-- [ ] Part 1: BST insertion and deletion traces, implementation, and short answers.
-- [ ] Part 2: Imbalance search path trace and violation diagnostics.
-- [ ] Part 3: AVL rotation trace, implementations, and short answer.
-- [ ] Part 4: Iterative and recursive AVL insertion implementations and comparison.
-- [ ] Run both practice files and resolve all failed checks.
+- [x] Part 1: BST insertion and deletion traces, implementation, and short answers.
+- [x] Part 2: Imbalance search path trace and violation diagnostics.
+- [x] Part 3: AVL rotation trace, implementations, and short answer.
+- [x] Part 4: Iterative and recursive AVL insertion implementations and comparison.
+- [x] Run both practice files and resolve all failed checks.
 
 Keep the function names and parameters unchanged. Do not use `sorted` or
 `list.sort` to implement the required functions. The provided checks inspect
@@ -154,11 +154,11 @@ traversal of the tree after insertion. The first two rows are worked.
 |---|---|---|---|
 | 40 | None (Root) | Root | `[40]` |
 | 20 | 40 | Left | `[20, 40]` |
-| 60 | TODO | TODO | TODO |
-| 10 | TODO | TODO | TODO |
-| 30 | TODO | TODO | TODO |
-| 50 | TODO | TODO | TODO |
-| 70 | TODO | TODO | TODO |
+| 60 | 40 | Right | `[20, 40, 60]` |
+| 10 | 20 | Left | `[10, 20, 40, 60]` |
+| 30 | 20 | Right | `[10, 20, 30, 40, 60]` |
+| 50 | 60 | Left | `[10, 20, 30, 40, 50, 60]` |
+| 70 | 60 | Right | `[10, 20, 30, 40, 50, 60, 70]` |
 
 ### 1.2 Trace: Deletion
 
@@ -177,8 +177,8 @@ worked.
 | Target key | Deletion case | Successor key | Node spliced / replaced | In-order traversal afterward |
 |---|---|---|---|---|
 | 10 | 0 children (leaf) | None | 10 | `[20, 30, 40, 50, 60, 70]` |
-| 20 | TODO | TODO | TODO | TODO |
-| 40 | TODO | TODO | TODO | TODO |
+| 20 | 1 child (right child `30`) | None | 20 (replaced by 30) | `[30, 40, 50, 60, 70]` |
+| 40 | 2 children | 50 | 50 spliced out of `60.left` and replaces 40 | `[30, 50, 60, 70]` |
 
 ### 1.3 Implementation
 
@@ -196,8 +196,12 @@ python3 bst_practice.py
 **TODO 1.4A:** In a two-child deletion (Case 3), why is the in-order successor
 guaranteed never to have a left child?
 
+* The in-order successor $y$ is defined as the **minimum** node in $z$'s right subtree (`tree_minimum(z.right)`), which is located by traversing `.left` pointers until reaching `None`. If $y$ had a left child, that child would contain an even smaller key than $y$ while still belonging to $z$'s right subtree, contradicting the fact that $y$ is the minimum node in that subtree.
+
 **TODO 1.4B:** When deleting the root node of the tree, what special pointer
 updates must take place regarding `tree.root` and `node.parent`?
+
+* Because the root node has `z.parent is None`, `tree.root` must be updated to point directly to the replacement node $v$ (its sole child, its in-order successor $y$, or `None` if the root was the only node in the tree). Additionally, if $v$ is not `None`, `v.parent` must be set to `None` so the new root does not reference the deleted node (both updates are performed automatically by `transplant(tree, z, v)`).
 
 All three basic BST operations (search, insert, delete) run in $O(h)$ time,
 where $h$ is the height of the tree. The iterative implementations require
@@ -229,8 +233,8 @@ visited, in order, and the total number of key comparisons.
 
 | Tree | Search path to key `7` | Total comparisons |
 |---|---|---|
-| Degenerate BST | TODO | TODO |
-| Balanced BST | TODO | TODO |
+| Degenerate BST | `1->2->3->4->5->6->7` | `7` |
+| Balanced BST | `4->6->7` | `3` |
 
 The test suite in `lab_checks.py` demonstrates the difference empirically by
 searching for key `999` among 1,000 keys: 1,000 node comparisons on a
@@ -276,9 +280,9 @@ that repairs it. The first row is worked.
 | Insertion order | Unbalanced node and BF | Heavier child and BF | Signature | Repair |
 |---|---|---|---|---|
 | `[30, 20, 10]` | `30`, +2 | `20`, +1 | LL | `rotate_right(tree, 30)` |
-| `[10, 20, 30]` | TODO | TODO | TODO | TODO |
-| `[30, 10, 20]` | TODO | TODO | TODO | TODO |
-| `[10, 30, 20]` | TODO | TODO | TODO | TODO |
+| `[10, 20, 30]` | `10`, -2 | `20`, -1 | RR | `rotate_left(tree, 10)` |
+| `[30, 10, 20]` | `30`, +2 | `10`, -1 | LR | `rotate_left_right(tree, 30)` (or `rotate_left(tree, 10)` then `rotate_right(tree, 30)`) |
+| `[10, 30, 20]` | `10`, -2 | `30`, +1 | RL | `rotate_right_left(tree, 10)` (or `rotate_right(tree, 30)` then `rotate_left(tree, 10)`) |
 
 AVL trees strictly guarantee height $h < 1.44 \log_2(n + 2)$, ensuring
 $O(\log n)$ worst-case search.
@@ -383,8 +387,8 @@ the root, 20 is its left child, and 10 is 20's left child).
 | Node | Parent after | Left after | Right after | Height after |
 |---|---|---|---|---|
 | 20 | `None` (root) | 10 | 30 | 1 |
-| 10 | TODO | TODO | TODO | TODO |
-| 30 | TODO | TODO | TODO | TODO |
+| 10 | 20 | `None` | `None` | 0 |
+| 30 | 20 | `None` | `None` | 0 |
 
 Confirm that the in-order traversal of the keys remains `[10, 20, 30]` both
 before and after the rotation.
@@ -412,6 +416,8 @@ The AVL insertion checks will report `[TODO]` until you finish Part 4.
 
 **TODO 3.3:** When rotating node $x$ to the left around its right child $y$, why
 must the height of $x$ be recalculated before the height of $y$?
+
+* After a left rotation around $x$, $x$ becomes the left child of $y$ (`y.left = x`), so $y$'s new height depends directly on $x$'s updated height ($1 + \max(\text{height}(x), \text{height}(y.\text{right}))$). Updating $x$'s height first ensures $x$ reflects its new children ($x$'s original left child and $y$'s former left child) before $y$ reads $x$'s height to compute its own.
 
 A single rotation modifies a fixed set of pointers and updates 2 height fields,
 taking $\Theta(1)$ time and $\Theta(1)$ auxiliary space. A double rotation
@@ -512,11 +518,16 @@ Insert the keys `[30, 10, 20]` into an empty AVL tree, once with each method.
 
 1. **Iterative insertion:** After inserting `20`, in what order does the
    algorithm visit the ancestors, and how does it move between them?
+   * After attaching `20` as the right child of `10`, the loop starts at `inserted.parent` (`10`) and walks upward using explicit `.parent` pointers (`10` $\rightarrow$ `30`).
 2. **Recursive insertion:** After inserting `20`, in what order do the
    recursive calls finish rebalancing their nodes?
+   * As the call stack unwinds from the base case where `20` was created, the calls finish rebalancing bottom-up in the exact same ancestor order: first node `10`, then node `30`.
 3. Which node is the first unbalanced node in each version?
+   * In both versions, node **`30`** is the first unbalanced node ($\text{BF}(30) = +2$, with heavier child $\text{BF}(10) = -1$, triggering the LR rotation `rotate_left_right(tree, 30)`).
 4. How much extra memory does each version use, in terms of the tree height
    $h$? Explain why they differ.
+   * **Iterative:** Uses **$O(1)$** auxiliary space because it traverses down to the insertion point and back up to the root using a single `current` reference and existing `.parent` pointers without allocating stack frames.
+   * **Recursive:** Uses **$O(h)$** auxiliary space because each recursive call to `insert_subtree` pushes a frame onto the call stack along the root-to-leaf search path of length $h$.
 
 Both versions run in $O(\log n)$ time because an AVL tree has height
 $O(\log n)$ and each rebalancing step does $O(1)$ work.

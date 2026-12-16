@@ -23,8 +23,8 @@ algorithm.
 | `min_priority_queue.py` | Provided priority queue |
 | `lab_checks.py` | Provided automated checks |
 
-- [ ] Part 1: Trace and implement Prim's algorithm.
-- [ ] Part 2: Trace and implement Dijkstra's algorithm, then compare the two.
+- [x] Part 1: Trace and implement Prim's algorithm.
+- [x] Part 2: Trace and implement Dijkstra's algorithm, then compare the two.
 
 Vertices are numbered `0` through `n - 1`. Each entry in `graph[u]` is a
 pair `(v, weight)`. For an undirected edge, both directions appear in the
@@ -117,16 +117,18 @@ using its two endpoint labels.
 
 | Vertex removed | Edge added | `key[D]` | `key[E]` |
 |---|---|---|---|
-| `B` | TODO | TODO | TODO |
-| `C` | TODO | TODO | TODO |
-| `D` | TODO | TODO | TODO |
+| `B` | `A--B` | `4` | `inf` |
+| `C` | `B--C` | `4` | `6` |
+| `D` | `B--D` | `4` | `6` |
 
 1. Which vertex becomes `C`'s parent, and what causes the change? 
 
+   * **`B`** becomes `C`'s parent (`parent[C] = B`). When `B` is removed from the queue and inspects its neighbor `C`, the edge `B--C` has weight `1`, which is strictly less than `key[C] = 3` (from `A--C`), so `key[C]` is lowered to `1` and `parent[C]` is updated from `A` to `B`.
 
 2. After removing `E`, what are the tree's four edges and total weight? 
 
-
+   * **Four tree edges:** `A--B` (2), `B--C` (1), `B--D` (4), and `C--E` (6)
+   * **Total weight:** `2 + 1 + 4 + 6 = 13`
 
 ### 1.2 Implementation
 
@@ -199,14 +201,15 @@ after each check, including checks that leave them unchanged.
 
 | Edge checked | Candidate | Distance of `v` | Parent of `v` |
 |---|---|---|---|
-| `B -> C` | TODO | TODO | TODO |
-| `C -> D` | TODO | TODO | TODO |
-| `C -> E` | TODO | TODO | TODO |
-| `D -> E` | TODO | TODO | TODO |
+| `B -> C` | `2 + 1 = 3` | `3` | `A` |
+| `C -> D` | `3 + 5 = 8` | `6` | `B` |
+| `C -> E` | `3 + 6 = 9` | `9` | `C` |
+| `D -> E` | `6 + 7 = 13` | `9` | `C` |
 
 Give the final distance array and the shortest path from `A` to `E`:
 
- **TODO**
+* **Final distance array:** `[0, 2, 3, 6, 9]` (for `[A, B, C, D, E]`)
+* **Shortest path from `A` to `E`:** `A -> C -> E` (in vertex indices: `[0, 2, 4]`, total distance `9`)
 
 ### 2.2 Implementation
 
@@ -223,12 +226,17 @@ undirected graphs, including graphs with unreachable vertices.
    `C`'s parent under each algorithm? What quantity does each algorithm
    minimize? 
 
+   * **Prim's algorithm:** `C`'s parent is **`B`**, because edge `B--C` (weight `1`) is lighter than `A--C` (weight `2.5`). Prim's minimizes the **total edge weight of the spanning tree** connecting all vertices.
+   * **Dijkstra's algorithm:** `C`'s parent is **`A`**, because the direct path `A -> C` has distance `2.5`, which is shorter than going through `B` (`2 + 1 = 3`). Dijkstra's minimizes the **cumulative path distance from the source vertex** to each individual vertex.
 
 2. Consider the directed edges `S -> A: 2`, `S -> B: 5`, and `B -> A: -4`.
    Starting from `S`, which distance does Dijkstra finalize too early?
    Give the actual shortest distance and explain why the negative edge
    causes a problem.
 
+   * **Finalized too early:** Vertex **`A`**, which Dijkstra pops and locks in at `distance[A] = 2`.
+   * **Actual shortest distance to `A`:** **`1`** (via `S -> B -> A`, with weight `5 + (-4) = 1`).
+   * **Why the negative edge causes a problem:** Dijkstra's greedy invariant assumes that once a vertex `u` is popped with the smallest current distance, any alternate path through an unvisited vertex `v` (`distance[v] >= distance[u]`) can only add nonnegative edge weights and therefore cannot produce a shorter route. A negative edge allows a longer partial path (`S -> B = 5`) to drop below an already-popped vertex's distance (`5 - 4 = 1 < 2`), after `A` has already been removed from the queue and can no longer be relaxed.
 
 3. Let `V` and `E` be the numbers of vertices and edges. For the provided
    heap, building the queue takes `O(V)`, each removal or decrease takes
@@ -238,6 +246,15 @@ undirected graphs, including graphs with unreachable vertices.
    the time bound if finding the minimum instead scans an unsorted array
    of vertices?
 
+   * **Prim's Algorithm (Binary Min-Heap):**
+     * **Operations:** Up to $V$ `pop_min` removals ($O(V \log V)$) and up to $2E$ edge inspections (since each undirected edge appears twice), triggering at most $O(E)$ `decrease_key` calls ($O(E \log V)$), plus $O(V)$ queue initialization.
+     * **Worst-case time:** **$O((V + E) \log V)$** (or **$O(E \log V)$** for a connected graph where $E \ge V - 1$).
+     * **Auxiliary space:** **$O(V)$** (for `key`, `parent`, and the priority queue arrays `priorities`, `heap`, and `position`).
+   * **Dijkstra's Algorithm (Binary Min-Heap):**
+     * **Operations:** Up to $V$ `pop_min` removals ($O(V \log V)$) and up to $E$ outgoing edge relaxations (or $2E$ on an undirected graph), triggering at most $O(E)$ `decrease_key` calls ($O(E \log V)$), plus $O(V)$ queue initialization.
+     * **Worst-case time:** **$O((V + E) \log V)$** (or **$O(E \log V)$** when $E = \Omega(V)$).
+     * **Auxiliary space:** **$O(V)$** (for `distance`, `parent`, and the priority queue arrays).
+   * **Unsorted Array Priority Queue (Both Algorithms):** Finding the minimum vertex takes $O(V)$ across $V$ iterations ($O(V^2)$ total), while each `decrease_key` is a simple $O(1)$ array update across up to $O(E)$ edges, yielding **$O(V^2 + E) = O(V^2)$** worst-case time for both Prim's and Dijkstra's (which is faster than a binary heap on dense graphs where $E = \Theta(V^2)$).
 
 ---
 

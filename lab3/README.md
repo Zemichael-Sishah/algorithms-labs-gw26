@@ -32,10 +32,10 @@ This lab uses two primary tree representations:
 | `bst_practice.py` | Implement `bst_insert` and `bst_delete`; search, minimum, and transplant are provided |
 | `lab_checks.py` | Provided checks; do not edit |
 
-- [ ] Part 1: Max-Heap sift-down trace, Heapsort extraction trace, implementation, and short answers.
-- [ ] Part 2: BST insertion and deletion traces, implementation, and short answers.
-- [ ] Part 3: Compare search paths in degenerate and balanced BSTs.
-- [ ] Run both practice files and resolve all failed checks.
+- [x] Part 1: Max-Heap sift-down trace, Heapsort extraction trace, implementation, and short answers.
+- [x] Part 2: BST insertion and deletion traces, implementation, and short answers.
+- [x] Part 3: Compare search paths in degenerate and balanced BSTs.
+- [x] Run both practice files and resolve all failed checks.
 
 Keep the function names and parameters unchanged. Do not use `sorted`,
 `list.sort`, or `heapq` to implement the required functions. The provided checks
@@ -136,8 +136,8 @@ and the array state after each step. The first row is worked.
 | Step | Current `i` | Value at `i` | Children (left, right) | Largest index | Action taken | Array afterward |
 |---|---|---|---|---|---|---|
 | 1 | 0 | 4 | `left=1` (10), `right=2` (8) | 1 | Swap `arr[0]` with `arr[1]` | `[10, 4, 8, 5, 1, 2, 7]` |
-| 2 | TODO | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO | TODO |
+| 2 | 1 | 4 | `left=3` (5), `right=4` (1) | 3 | Swap `arr[1]` with `arr[3]` | `[10, 5, 8, 4, 1, 2, 7]` |
+| 3 | 3 | 4 | None (`left=7 >= 7`, `right=8 >= 7`) | 3 | Stop (no swap needed; leaf reached) | `[10, 5, 8, 4, 1, 2, 7]` |
 
 ### 1.2 Trace: Heapsort extraction passes
 
@@ -150,13 +150,15 @@ the growing sorted suffix. Pass 1 is worked.
 | Pass (`end`) | Swap root with `arr[end]` | Active heap size | Active heap after `max_heapify_down` | Sorted suffix | Full array afterward |
 |---|---|---|---|---|---|
 | 6 | Swap `15` with `7` | 6 | `[12, 7, 8, 6, 2, 3]` | `[15]` | `[12, 7, 8, 6, 2, 3, 15]` |
-| 5 | TODO | TODO | TODO | TODO | TODO |
-| 4 | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO | TODO |
-| 1 | TODO | TODO | TODO | TODO | TODO |
+| 5 | Swap `12` with `3` | 5 | `[8, 7, 3, 6, 2]` | `[12, 15]` | `[8, 7, 3, 6, 2, 12, 15]` |
+| 4 | Swap `8` with `2` | 4 | `[7, 6, 3, 2]` | `[8, 12, 15]` | `[7, 6, 3, 2, 8, 12, 15]` |
+| 3 | Swap `7` with `2` | 3 | `[6, 2, 3]` | `[7, 8, 12, 15]` | `[6, 2, 3, 7, 8, 12, 15]` |
+| 2 | Swap `6` with `3` | 2 | `[3, 2]` | `[6, 7, 8, 12, 15]` | `[3, 2, 6, 7, 8, 12, 15]` |
+| 1 | Swap `3` with `2` | 1 | `[2]` | `[3, 6, 7, 8, 12, 15]` | `[2, 3, 6, 7, 8, 12, 15]` |
 
 Record the final sorted array returned by `heap_sort`.
+
+* **Final sorted array:** `[2, 3, 6, 7, 8, 12, 15]`
 
 ### 1.3 Implementation
 
@@ -174,9 +176,13 @@ python3 heap_practice.py
 repeatedly extracting the root to the end of the array, whereas using a Min-Heap
 produces a descending sort?
 
+* Because each extraction swaps the root (`arr[0]`) into the rightmost active index (`end`) and freezes it there, elements are placed into the array from right to left (largest index to smallest index). With a **Max-Heap**, the largest remaining element is extracted first and placed at the end (`n - 1`), followed by the next largest at `n - 2`, building an **ascending** sequence `[smallest ... largest]`. With a **Min-Heap**, the smallest remaining element is placed at the end first, building a **descending** sequence `[largest ... smallest]`.
+
 **TODO 1.4B:** Bottom-up heap construction (`build_max_heap`) takes $O(n)$ time,
 yet `heap_sort` overall requires $O(n \log n)$ time. Where does the additional
 time come from during the sorting phase?
+
+* During the extraction phase, the loop runs $n - 1$ times (`end` from $n - 1$ down to $1$). On each iteration, swapping a leaf value up to the root (`arr[0]`) forces `max_heapify_down` to sift it back down through the height of the active heap, costing up to $O(\log n)$ comparisons and swaps per extraction. Summing $O(\log n)$ work across $n - 1$ extractions yields $O(n \log n)$ total time.
 
 Building a heap takes $\Theta(n)$ time. Each of the $n - 1$ extractions performs
 at most $O(\log n)$ sift-down work, yielding $\Theta(n \log n)$ total time and
@@ -287,11 +293,11 @@ traversal of the tree after insertion. The first two rows are worked.
 |---|---|---|---|
 | 40 | None (Root) | Root | `[40]` |
 | 20 | 40 | Left | `[20, 40]` |
-| 60 | TODO | TODO | TODO |
-| 10 | TODO | TODO | TODO |
-| 30 | TODO | TODO | TODO |
-| 50 | TODO | TODO | TODO |
-| 70 | TODO | TODO | TODO |
+| 60 | 40 | Right | `[20, 40, 60]` |
+| 10 | 20 | Left | `[10, 20, 40, 60]` |
+| 30 | 20 | Right | `[10, 20, 30, 40, 60]` |
+| 50 | 60 | Left | `[10, 20, 30, 40, 50, 60]` |
+| 70 | 60 | Right | `[10, 20, 30, 40, 50, 60, 70]` |
 
 ### 2.2 Trace: Deletion
 
@@ -309,8 +315,8 @@ worked.
 | Target key | Deletion case | Successor key | Node spliced / replaced | In-order traversal afterward |
 |---|---|---|---|---|
 | 10 | 0 children (leaf) | None | 10 | `[20, 30, 40, 50, 60, 70]` |
-| 20 | TODO | TODO | TODO | TODO |
-| 40 | TODO | TODO | TODO | TODO |
+| 20 | 1 child (right child `30`) | None | 20 (replaced by 30) | `[30, 40, 50, 60, 70]` |
+| 40 | 2 children | 50 | 50 spliced out of `60.left` and replaces 40 | `[30, 50, 60, 70]` |
 
 ### 2.3 Implementation
 
@@ -328,8 +334,12 @@ python3 bst_practice.py
 **TODO 2.4A:** In a two-child deletion (Case 3), why is the in-order successor
 guaranteed never to have a left child?
 
+* The in-order successor $y$ is defined as the **minimum** node in $z$'s right subtree (`tree_minimum(z.right)`), which is found by following `.left` pointers until reaching `None`. If $y$ had a left child, that child would have an even smaller key than $y$ while still belonging to $z$'s right subtree, contradicting the fact that $y$ is the minimum node in that subtree.
+
 **TODO 2.4B:** When deleting the root node of the tree, what special pointer
 updates must take place regarding `tree.root` and `node.parent`?
+
+* Because the root has `parent == None`, the tree's root reference (`tree.root`) must be updated to point to the replacement node $v$ (either the root's sole child, its in-order successor $y$, or `None` if the root was the last node in the tree). Additionally, if the replacement node $v$ is not `None`, its `v.parent` pointer must be set to `None` so the new root does not point back to the deleted node. (Both updates are handled automatically when calling `transplant(tree, z, v)`.)
 
 All three basic BST operations (search, insert, delete) run in $O(h)$ time,
 where $h$ is the height of the tree. The iterative implementations require
@@ -361,8 +371,10 @@ the total number of key comparisons.
 
 | Tree | Search path to key `7` | Total comparisons |
 |---|---|---|
-| Degenerate BST |  |  |
-| Balanced BST |  |  |
+| Degenerate BST | `1->2->3->4->5->6->7` | 7 (or 13 if counting both `!=` and `>` per node as in `bst_search`) |
+| Balanced BST | `4->6->7` | 3 (or 5 if counting both `!=` and `>` per node as in `bst_search`) |
+
+*(Note: Using standard 3-way key comparison—1 comparison per node visited—the totals are **7** and **3**; if counting the two Python comparisons `key != node.key` and `key < node.key` at each non-matching node in `bst_search`, the totals are **13** and **5**.)*
 
 ---
 

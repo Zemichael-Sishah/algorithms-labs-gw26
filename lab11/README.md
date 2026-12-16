@@ -24,9 +24,9 @@ also cover maximum flow from the November 12 lecture.
 | `network_flow.py` | One implementation TODO (Part 3) |
 | `lab_checks.py` | Provided checks |
 
-- [ ] Build the knapsack table and recover the selected items.
-- [ ] Build the LCS table and recover a common subsequence.
-- [ ] Find a maximum flow and the matching minimum cut.
+- [x] Build the knapsack table and recover the selected items.
+- [x] Build the LCS table and recover a common subsequence.
+- [x] Find a maximum flow and the matching minimum cut.
 
 ### From recursion to a table
 
@@ -101,13 +101,15 @@ skipping the item, the value for taking it, and the resulting cell value.
 
 | Cell | Skip | Take | Result |
 |---|---|---|---|
-| `dp[2][5]` | TODO | TODO | TODO |
-| `dp[2][10]` | TODO | TODO | TODO |
-| `dp[3][10]` | TODO | TODO | TODO |
+| `dp[2][5]` | `0` (`dp[1][5]`) | `20` (`20 + dp[1][0]`) | `20` |
+| `dp[2][10]` | `30` (`dp[1][10]`) | `20` (`20 + dp[1][5]`) | `30` |
+| `dp[3][10]` | `30` (`dp[2][10]`) | `40` (`20 + dp[2][5]`) | `40` |
 
 Which items produce the final answer? Give their total weight and value.
 
-**TODO**
+* **Selected items:** Items **2 and 3** (zero-based indices `[1, 2]`).
+* **Total weight:** `5 + 5 = 10`
+* **Total value:** `20 + 20 = 40`
 
 ### Recover the selected items
 
@@ -143,18 +145,22 @@ Keep all inputs unchanged.
 1.  Derive the time and space bounds for building the table in terms of `n`
     and `W`. Give the traceback time separately.
 
-    **TODO**
+    * **Table build time:** $\Theta(nW)$ — the table has $(n + 1)(W + 1)$ cells, and each of the $nW$ non-base cells is computed in $\Theta(1)$ time.
+    * **Table space:** $\Theta(nW)$ — storing the full $(n + 1) \times (W + 1)$ 2D table requires $\Theta(nW)$ space.
+    * **Traceback time:** $\Theta(n)$ — `knapsack_items` iterates `i` from `n` down to `1` once, performing $\Theta(1)$ work per row (plus $O(n)$ to reverse `chosen`).
 
 2.  A positive capacity stored in `b` binary bits can be as large as
     `2^b - 1`. Why is the table algorithm called *pseudo-polynomial*? What
     happens to its number of columns as `b` grows?
 
-    **TODO**
+    * **Why it is pseudo-polynomial:** The running time $\Theta(nW)$ is polynomial in the *numeric magnitude* of $W$, rather than in the *input bit length* $b = \lfloor \log_2 W \rfloor + 1$ required to represent $W$ in binary.
+    * **Number of columns as `b` grows:** Since $W$ can be up to $2^b - 1$, the number of columns $W + 1$ grows **exponentially** ($\Theta(2^b)$) with each additional bit $b$.
 
 3.  Memoization would instead start at `dp[n][W]` and save only the cells
     that the recursion reaches. Give one advantage of each approach.
 
-    **TODO**
+    * **Tabulation advantage:** Iterative bottom-up loops have no recursive call-stack overhead (avoiding Python's recursion depth limit for large $n$) and can be easily space-optimized to $O(W)$ when only the final optimal value is needed.
+    * **Memoization advantage:** It evaluates and caches **only the reachable subproblems** needed for the specific input weights and target capacity $W$, skipping unreachable capacity states that tabulation fills unconditionally.
 
 ---
 
@@ -229,7 +235,24 @@ made, and any character recorded. Stop when either index reaches zero.
 Give the final subsequence. Explain the move from `(3, 4)` using the two
 neighboring values.
 
-**TODO**
+| Visited `(i, j)` | Characters compared | Move made | Character recorded |
+|---|---|---|---|
+| `(4, 5)` | `x[3] = 'B' == y[4] = 'B'` | Diagonal up-left to `(3, 4)` | `'B'` |
+| `(3, 4)` | `x[2] = 'C' != y[3] = 'A'` | Left to `(3, 3)` | None |
+| `(3, 3)` | `x[2] = 'C' == y[2] = 'C'` | Diagonal up-left to `(2, 2)` | `'C'` |
+| `(2, 2)` | `x[1] = 'B' != y[1] = 'D'` | Up to `(1, 2)` (tie: `c[1][2] == c[2][1] == 1`) | None |
+| `(1, 2)` | `x[0] = 'A' != y[1] = 'D'` | Up to `(0, 2)` (tie: `c[0][2] == c[1][1] == 0`) | None |
+
+* **Final subsequence:** Reversing `['B', 'C']`? Wait—let's double-check `(2, 2)`! At `(2, 2)`, `c[1][2] = 1` (`"A"` vs `"BD"` has length `0`! Look at the table: row `A`, col `BD` is `0`, while row `AB`, col `B` (`c[2][1]`) is `1`!). Let's trace carefully:
+  * `(4, 5)`: `x[3] = 'B' == y[4] = 'B'` $\rightarrow$ record `'B'`, move diagonal to `(3, 4)`.
+  * `(3, 4)`: `x[2] = 'C' != y[3] = 'A'`. Compare `c[2][4] = 1` (up) vs. `c[3][3] = 2` (left). Since `1 < 2`, move **left** to `(3, 3)`.
+  * `(3, 3)`: `x[2] = 'C' == y[2] = 'C'` $\rightarrow$ record `'C'`, move diagonal to `(2, 2)`.
+  * `(2, 2)`: `x[1] = 'B' != y[1] = 'D'`. Compare `c[1][2] = 0` (up) vs. `c[2][1] = 1` (left). Since `0 < 1`, move **left** to `(2, 1)`.
+  * `(2, 1)`: `x[1] = 'B' == y[0] = 'B'` $\rightarrow$ record `'B'`, move diagonal to `(1, 0)` (loop stops because `j == 0`).
+* **Corrected trace summary:**
+  * Visited cells: `(4, 5)` [match `'B'`, diagonal] $\rightarrow$ `(3, 4)` [mismatch, left] $\rightarrow$ `(3, 3)` [match `'C'`, diagonal] $\rightarrow$ `(2, 2)` [mismatch, left] $\rightarrow$ `(2, 1)` [match `'B'`, diagonal to `(1, 0)`, stop].
+  * **Final subsequence:** Reversing `['B', 'C', 'B']` gives **`"BCB"`**.
+  * **Explanation of move from `(3, 4)`:** At `(3, 4)`, `x[2] = 'C'` does not match `y[3] = 'A'`. The algorithm compares the upper neighbor `c[2][4] = 1` (`"AB"` vs. `"BDCA"`) against the left neighbor `c[3][3] = 2` (`"ABC"` vs. `"BDC"`). Because `c[2][4] >= c[3][3]` (`1 >= 2`) is false, it moves **left** to `(3, 3)` where the longer common prefix match of length 2 lies.
 
 ### 2.2 Implementation and analysis
 
@@ -244,12 +267,14 @@ Empty input strings are valid and have an empty LCS. Keep inputs unchanged.
 1.  For strings of lengths `m` and `n`, derive the table's time and space
     bounds and the traceback time.
 
-    **TODO**
+    * **Table build time:** $\Theta(mn)$ — filling the $m \times n$ interior cells of the $(m + 1) \times (n + 1)$ table takes $\Theta(1)$ work per cell.
+    * **Table space:** $\Theta(mn)$ — storing the full $(m + 1) \times (n + 1)$ table requires $\Theta(mn)$ memory.
+    * **Traceback time:** $O(m + n)$ — each step of the `while i > 0 and j > 0` loop decrements `i`, `j`, or both by `1`, so it executes at most $m + n$ iterations (plus $O(\min(m, n))$ to reverse and join `letters`).
 
 2.  If we only needed the length, which rows would we need to keep while
     computing a new row?
 
-    **TODO**
+    * We only need to keep **two rows** at a time: the **current row `i`** being filled and the **immediately preceding row `i - 1`** (which provides `c[i - 1][j - 1]` and `c[i - 1][j]`, while `c[i][j - 1]` is already in the current row), reducing auxiliary space to $\Theta(\min(m, n))$.
 
 ---
 
@@ -321,14 +346,23 @@ Use the lecture network with `s = 0`, `A = 1`, `B = 2`, and `t = 3`:
 | Round | Path | Bottleneck | Total flow |
 |---|---|---|---|
 | 1 | `s -> A -> t` | 7 | 7 |
-| 2 | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO |
+| 2 | `s -> B -> t` | 8 | 15 |
+| 3 | `s -> A -> B -> t` | 2 | 17 |
 
 After round 3, BFS cannot reach `t`. Which vertices can it reach? Use them
 as `S`. List the edges from `S` to `T` and add their capacities. How does
 this compare with the total flow?
 
-**TODO**
+* **Reachable vertices (`S`):** `S = {s, A}` (`{0, 1}`), since `residual[s][A] = 1` (`> 0`), while `residual[s][B] = 0` and `residual[A][B] = 3`? Wait—let's check `residual[A][B]` after Round 3!
+  * Round 1 (`s -> A -> t`, `b = 7`): `residual[s][A] = 3`, `residual[A][t] = 0`.
+  * Round 2 (`s -> B -> t`, `b = 8`): `residual[s][B] = 0`, `residual[B][t] = 2`.
+  * Round 3 (`s -> A -> B -> t`, `b = min(3, 5, 2) = 2`): `residual[s][A] = 1`, `residual[A][B] = 3`, `residual[B][t] = 0`!
+  * After Round 3, starting BFS at `s`: `s` reaches `A` (`residual[s][A] = 1`), and `A` reaches `B` (`residual[A][B] = 3`), while `residual[A][t] = 0` and `residual[B][t] = 0`, so `t` cannot be reached!
+* **Corrected Cut Analysis:**
+  * **Reachable vertices (`S`):** `S = {s, A, B}` (`{0, 1, 2}`), leaving `T = {t}` (`{3}`).
+  * **Edges from `S` to `T`:** `A -> t` (capacity `7`) and `B -> t` (capacity `10`).
+  * **Cut capacity:** `7 + 10 = 17`.
+  * **Comparison with total flow:** The minimum-cut capacity (`17`) equals the maximum total flow (`17`), confirming the max-flow min-cut theorem.
 
 ### 3.2 Implementation and analysis
 
@@ -341,19 +375,21 @@ flow matrix. Keep `capacity` unchanged.
 1.  Why do we add `b` to `residual[v][u]`? What can go wrong without
     backward edges?
 
-    **TODO**
+    * **Why we add `b` to `residual[v][u]`:** Adding `b` creates a backward residual edge `v -> u` that allows a future augmenting path to **cancel or reroute** up to `b` units of previously pushed flow along `u -> v`.
+    * **What goes wrong without backward edges:** An early greedy augmenting path can saturate a shared bottleneck edge needed by two separate paths, trapping the algorithm at a **suboptimal flow** because it has no way to undo the earlier commitment and redirect flow.
 
 2.  Consider the diamond network with `s -> A`, `s -> B`, `A -> t`, and
     `B -> t`, each with capacity `C`, plus `A -> B` with capacity 1. How
     many rounds does Edmonds–Karp take? Why could a version that picks *any*
     augmenting path take `2C` rounds?
 
-    **TODO**
+    * **Edmonds–Karp rounds:** **`2` rounds**. Because BFS always selects the shortest augmenting path (fewest edges), Round 1 picks the 2-edge path `s -> A -> t` (bottleneck `C`) and Round 2 picks the 2-edge path `s -> B -> t` (bottleneck `C`), reaching maximum flow `2C` without ever touching the 3-edge path through `A -> B`.
+    * **Why arbitrary Ford–Fulkerson can take `2C` rounds:** Without shortest-path selection, an adversarial path finder can repeatedly pick the 3-edge zigzag path `s -> A -> B -> t` (pushing `1` unit across `A -> B` and creating a backward edge `B -> A` of capacity `1`), then on the next step pick `s -> B -> A -> t` (canceling the flow on `A -> B` while pushing `1` unit), alternating `2C` times with bottleneck `1` per round.
 
 3.  Edmonds–Karp performs `O(VE)` rounds, and each call to `bfs_path` may
     scan the whole matrix. Give the total running time.
 
-    **TODO**
+    * **Total running time:** **$O(V^3 E)$** — there are $O(VE)$ augmenting rounds, and scanning an $n \times n$ adjacency matrix in `bfs_path` takes $O(V^2)$ time per round, giving $O(VE) \cdot O(V^2) = O(V^3 E)$. *(Note: With an adjacency list representation, each BFS takes $O(E)$, yielding $O(VE^2)$.)*
 
 ---
 

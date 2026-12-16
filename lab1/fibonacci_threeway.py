@@ -6,8 +6,20 @@
 # fibonacci_threeway(4) = 1 + 1 + 1 = 3
 # and so on...
 
-def fibonacci_threeway(n):
-    raise NotImplementedError("TODO: replace this line in fibonacci_threeway.py with your solution!")
+def fibonacci_threeway(n, cache=None):
+    if cache is None:
+        cache = {}
+    if n <= 0:
+        return 0
+    if n in (1, 2, 3):
+        return 1
+    if n not in cache:
+        cache[n] = (
+            fibonacci_threeway(n - 1, cache)
+            + fibonacci_threeway(n - 2, cache)
+            + fibonacci_threeway(n - 3, cache)
+        )
+    return cache[n]
 
 def is_positive_integer(text):
     try:

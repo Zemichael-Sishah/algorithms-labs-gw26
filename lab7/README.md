@@ -28,9 +28,9 @@ pseudocode, and practice traces. The current sections cover:
 | `string_search.py` | Fill in the four implementation TODOs |
 | `lab_checks.py` | Provided automated checks; do not edit |
 
-- [ ] Part 1: Trace and implement naive search.
-- [ ] Part 2: Trace, implement, and analyze Rabin–Karp.
-- [ ] Part 3: Trace the prefix table and matcher, implement KMP, and analyze its running time.
+- [x] Part 1: Trace and implement naive search.
+- [x] Part 2: Trace, implement, and analyze Rabin–Karp.
+- [x] Part 3: Trace the prefix table and matcher, implement KMP, and analyze its running time.
 
 ### Shared conventions
 
@@ -84,9 +84,9 @@ occurs. Record where $j$ stops and whether you add $s$ to the results.
 | Shift `s` | Text indices checked | Final `j` | Append `s`? |
 |---|---|---|---|
 | 1 | `1` | 0 | No |
-| 2 | TODO | TODO | TODO |
-| 4 | TODO | TODO | TODO |
-| 5 | TODO | TODO | TODO |
+| 2 | `2, 3` | 1 | No |
+| 4 | `4, 5` | 1 | No |
+| 5 | `5, 6, 7` | 3 | Yes |
 
 ### 1.2 Implementation
 
@@ -174,9 +174,17 @@ At shift `6`, the hash is `7`; all five characters match, so record `6`.
 1. **Move from shift `6` to `7`.** Which digit leaves the window, and which
    digit enters? Substitute them into the rolling-hash formula and calculate
    the new hash.
+   * **Outgoing digit:** `T[6] = '3'` (value `3`).
+   * **Incoming digit:** `T[6 + 5] = T[11] = '2'` (value `2`).
+   * **Rolling-hash calculation:**
+     $$t_7 = (10 \cdot (7 - 3 \cdot 3) + 2) \bmod 13 = (10 \cdot (-2) + 2) \bmod 13 = (-18) \bmod 13 = 8$$
+     (Notice $-18 = -2 \cdot 13 + 8$, so the new hash is **`8`**.)
 2. **Check shift `12`.** Its hash is `7`, so compare the characters. List the
    text and pattern indices checked before stopping. Is this a match or a
    spurious hit?
+   * At shift `12`, the window is `T[12:17] = "67399"`.
+   * **Indices checked before stopping:** `T[12] = '6'` vs. `P[0] = '3'` (mismatch on the very first comparison, `j = 0`).
+   * **Result:** This is a **spurious hit** (the hashes match at `7`, but the characters do not match).
 
 ### 2.2 Implementation
 
@@ -203,11 +211,11 @@ hash comparisons and character checks.
 
 | Case | Build hashes | Search | Total |
 |---|---|---|---|
-| Best | TODO | TODO | TODO |
-| Worst | TODO | TODO | TODO |
+| Best | $\Theta(m)$ | $\Theta(n - m + 1)$ | $\Theta(n)$ |
+| Worst | $\Theta(m)$ | $\Theta((n - m + 1)m)$ | $\Theta(nm)$ |
 
-For each case, explain in one sentence how many windows need character checks
-and how many characters are checked in each one.
+* **Best case explanation:** Zero windows match the pattern hash, so `0` windows need character checks (`0` characters checked per window), leaving only $O(1)$ hash work across each of the $n - m + 1$ windows.
+* **Worst case explanation:** All $n - m + 1$ windows match the pattern hash, so every window requires a full character check comparing all $m$ characters against the pattern.
 
 ### Connection: Searching for several patterns
 
@@ -301,11 +309,15 @@ The first row is worked: `P[2] == P[4]`, so `k` increases to `3`.
 | Index `j` | Starting `k` | Fallbacks | `pi[j]` |
 |---|---|---|---|
 | 4 | 2 | none | 3 |
-| 5 | 3 | TODO | TODO |
-| 6 | 0 | TODO | TODO |
+| 5 | 3 | `3 -> 1 -> 0` | 0 |
+| 6 | 0 | none | 1 |
 
 Now trace the matcher at `i = 8`, starting with `q = 6`. Which pattern index
 is compared with `T[8]`? What shift is recorded, and what is `q` afterward?
+
+* **Pattern index compared with `T[8]`:** Pattern index **`6`** (`P[6] = 'a'` is compared against `T[8] = 'a'`), which matches and increments `q` to `7` (`q == m`).
+* **Shift recorded:** `i - m + 1 = 8 - 7 + 1 =` **`2`**.
+* **`q` afterward:** `q = pi[m - 1] = pi[6] =` **`1`**.
 
 ### 3.2 Implementation
 
@@ -330,12 +342,10 @@ Give tight bounds in terms of $n$ and $m$.
 
 | Case | Build `pi` | Search | Total |
 |---|---|---|---|
-| Best | TODO | TODO | TODO |
-| Worst | TODO | TODO | TODO |
+| Best | $\Theta(m)$ | $\Theta(n)$ | $\Theta(n + m)$ |
+| Worst | $\Theta(m)$ | $\Theta(n)$ | $\Theta(n + m)$ |
 
-Explain the worst-case bound in a few lines. Across the whole scan, how often
-can `q` increase? How does that limit the number of fallbacks? Use the same
-reasoning for `k` when building `pi`.
+* **Amortized worst-case explanation:** During `KMP-SEARCH`, `q` starts at `0` and only increases in `if P[q] == T[i]: q = q + 1`, so across all $n$ iterations of the outer loop `q` can increase at most $n$ times in total. Every iteration of the inner `while` fallback loop strictly decreases `q` (since `pi[q - 1] < q`) while `q` never goes below `0`, bounding the total number of fallbacks across the entire scan to at most $n$. By the exact same potential argument on `k` (which increases at most $m - 1$ times and strictly decreases on each fallback), `COMPUTE-PREFIX-FUNCTION` takes $\Theta(m)$ worst-case time, yielding $\Theta(n + m)$ total time overall.
 
 ---
 

@@ -21,8 +21,8 @@ cost. We will build on the queues and DFS ideas from Lab 8.
 | `graph_algorithms.py` | Complete the four implementation TODOs |
 | `lab_checks.py` | Provided automated checks; do not edit |
 
-- [ ] Part 1: Trace and implement topological sorting.
-- [ ] Part 2: Implement union-find and Kruskal, then trace their decisions.
+- [x] Part 1: Trace and implement topological sorting.
+- [x] Part 2: Implement union-find and Kruskal, then trace their decisions.
 
 Vertices in the code are numbered `0` through `n - 1`. In the lecture
 examples, `A, B, C, D, E` correspond to `0, 1, 2, 3, 4`.
@@ -89,11 +89,14 @@ order, are `[0, 1, 1, 2, 1]`. Visit neighbors in the order shown.
 | Vertex removed | Queue afterward | In-degree of `D` |
 |---|---|---|
 | A | `[B, C]` | 2 |
-| B | TODO | TODO |
-| C | TODO | TODO |
+| B | `[C]` | 1 |
+| C | `[D]` | 0 |
 
 Now add the edge `E -> B`. Which vertices reach the output before the
 algorithm stops? What does the function return?
+
+* **Vertices that reach the output:** `[A, C]` (in code indices: `[0, 2]`). Only `A` starts with in-degree `0`; removing `A` decrements `B` from `2` to `1` and `C` from `1` to `0` (`C` enters the queue), and removing `C` decrements `D` from `2` to `1`, leaving the queue empty while `B`, `D`, and `E` are stuck in or blocked by the cycle `B -> D -> E -> B`.
+* **Return value:** `None` (because `len(order) = 2 != 5`).
 
 ### 1.2 Implementation
 
@@ -131,6 +134,10 @@ processed before that vertex, so one pass over the edges is enough.
 **TODO 1.3:** Give the time and extra-space bounds for Kahn's algorithm in
 terms of `V` vertices and `E` edges, excluding storage for the input graph.
 Briefly explain how often each vertex enters the queue and each edge is checked.
+
+* **Time complexity:** $\Theta(V + E)$
+* **Extra-space complexity:** $\Theta(V)$ (for the `indegree` array, queue `Q`, and `order` output list, each holding at most $V$ elements).
+* **Explanation:** Computing initial in-degrees inspects every outgoing edge once across all adjacency lists ($E$ edge checks), and scanning `indegree` to enqueue initial sources checks all $V$ vertices. During the `while` loop, each vertex's in-degree can hit `0` at most once, so each vertex enters and leaves the queue at most once ($O(V)$ queue operations), and its outgoing edges are scanned at most once when it is dequeued ($O(E)$ edge checks), yielding $\Theta(V + E)$ total time.
 
 ---
 
@@ -248,12 +255,13 @@ calls, then decide whether the edge is accepted.
 
 | Edge | Roots | Accept? | Total weight |
 |---|---|---|---|
-| `(B, D): 4` | TODO | TODO | TODO |
-| `(A, C): 5` | TODO | TODO | TODO |
-| `(D, E): 6` | TODO | TODO | TODO |
+| `(B, D): 4` | `A, A` | No | 6 |
+| `(A, C): 5` | `A, A` | No | 6 |
+| `(D, E): 6` | `A, E` | Yes | 12 |
 
-After checking `(B, D)`, what is `parent[D]`? Explain why a rejected edge
-can still change the parent array. Does Kruskal examine `(C, E): 7`?
+* **After checking `(B, D)`, what is `parent[D]`?** **`A`**.
+* **Why a rejected edge can still change the parent array:** `union(B, D)` calls `find(D)` before checking whether the roots match. Even though `D` and `B` already belong to the same component (`root = A`) and the edge is rejected, `find(D)` traverses `D -> C -> A` and performs **path compression**, updating `parent[D]` directly from `C` to `A`.
+* **Does Kruskal examine `(C, E): 7`?** **No.** Accepting `(D, E): 6` gives `len(chosen) == 4 == n - 1` (for $n = 5$ vertices), so the `if length(chosen) == n - 1: break` condition terminates the loop early before reaching `(C, E): 7`.
 
 ### 2.3 Analysis
 
@@ -262,11 +270,15 @@ including initialization and sorting. You may use the lecture's amortized
 bound of `O(α(V))` per union-find operation, where `α` grows extremely slowly.
 Which step dominates? What changes if the edges are already sorted?
 
+* **Total time bound:** **$O(E \log E)$** (equivalently **$O(E \log V)$**, since for a simple graph $E \le V^2$ so $\log E = O(\log V)$).
+* **Breakdown & dominating step:** Initializing `DisjointSet(V)` takes $\Theta(V)$, sorting the $E$ edges takes $\Theta(E \log E)$, and iterating through up to $E$ edges performing $O(1)$ union-find operations per edge takes $O(E \alpha(V))$. Because $\alpha(V) \ll \log E$, **sorting the edges** dominates the total running time.
+* **If the edges are already sorted:** Skipping the $O(E \log E)$ sort leaves only $\Theta(V)$ initialization and $O(E \alpha(V))$ union-find work, reducing the total running time to **$O(V + E \alpha(V))$** (or **$O(E \alpha(V))$** for a connected graph where $E \ge V - 1$).
+
 ---
 
 ## Final check
 
-Run the provided file from within `lab9/`:
+Run the provided file from within the `lab9/`:
 
 ```bash
 python3 graph_algorithms.py
